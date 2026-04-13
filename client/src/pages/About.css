@@ -1,0 +1,185 @@
+.about-main {
+  padding: 5rem 0;
+  background: var(--steel);
+}
+.about-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  align-items: start;
+}
+@media(max-width:900px){ .about-main-grid { grid-template-columns: 1fr; gap: 3rem; } }
+
+.about-story p {
+  color: var(--smoke);
+  line-height: 1.85;
+  font-size: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+/* Proprietor Card */
+.proprietor-card {
+  display: flex;
+  gap: 1.5rem;
+  background: var(--steel-mid);
+  border-left: 4px solid var(--vke-blue);
+  padding: 2rem;
+  margin-top: 2.5rem;
+  align-items: flex-start;
+}
+@media(max-width:500px){ .proprietor-card { flex-direction: column; } }
+.prop-avatar {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--vke-blue), var(--vke-blue-dark));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--white);
+  flex-shrink: 0;
+}
+.prop-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 2px;
+}
+.prop-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--vke-blue);
+  margin-bottom: 1rem;
+}
+.prop-quote {
+  font-style: italic;
+  color: var(--smoke);
+  line-height: 1.7;
+  font-size: 0.95rem;
+  position: relative;
+  padding-left: 1rem;
+  border-left: 2px solid rgba(41,169,225,0.3);
+}
+
+/* Values */
+.values-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.value-card {
+  background: var(--steel-mid);
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 1.5rem;
+  border-top: 2px solid transparent;
+  transition: border-top-color 0.2s;
+}
+.value-card:hover { border-top-color: var(--vke-blue); }
+.vc-icon { font-size: 1.6rem; margin-bottom: 0.8rem; }
+.vc-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--white);
+  margin-bottom: 0.4rem;
+}
+.vc-text { font-size: 0.85rem; color: var(--smoke); line-height: 1.5; }
+
+/* Details table */
+.details-table {
+  border: 1px solid rgba(255,255,255,0.06);
+  overflow: hidden;
+}
+.detail-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vke-blue);
+  padding: 0.9rem 1rem;
+  background: rgba(41,169,225,0.04);
+}
+.detail-value {
+  font-size: 0.9rem;
+  color: var(--ash);
+  padding: 0.9rem 1rem;
+  background: var(--steel-mid);
+}
+
+/* Team */
+.team-section {
+  padding: 5rem 0;
+  background: var(--steel-mid);
+  border-top: 1px solid var(--steel-border);
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.5rem;
+}
+@media(max-width:900px){ .team-grid { grid-template-columns: repeat(3,1fr); } }
+@media(max-width:500px){ .team-grid { grid-template-columns: repeat(2,1fr); } }
+.team-card {
+  background: var(--steel);
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 2rem 1rem;
+  text-align: center;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.team-card:hover { border-color: rgba(41,169,225,0.3); transform: translateY(-3px); }
+.team-total {
+  background: rgba(41,169,225,0.07);
+  border-color: rgba(41,169,225,0.25);
+}
+.tc-icon { font-size: 1.8rem; margin-bottom: 0.7rem; }
+.tc-count {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--vke-blue);
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+.tc-role {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--smoke);
+}
+
+/* About CTA */
+.about-cta {
+  padding: 4rem 0;
+  background: var(--steel);
+  border-top: 1px solid var(--steel-border);
+}
+.cta-inner-about {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+.cta-inner-about h2 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 0.3rem;
+}
+.cta-inner-about p { color: var(--smoke); font-style: italic; }

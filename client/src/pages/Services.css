@@ -1,0 +1,111 @@
+.services-page-list {
+  padding: 4rem 0 5rem;
+  background: var(--steel);
+}
+
+.svc-block {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 3rem;
+  padding: 3rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  align-items: start;
+  transition: background 0.2s;
+}
+.svc-block:last-child { border-bottom: none; }
+.svc-block:hover { background: rgba(255,255,255,0.01); }
+
+.svc-reverse { direction: rtl; }
+.svc-reverse > * { direction: ltr; }
+
+@media(max-width:760px) {
+  .svc-block, .svc-reverse {
+    grid-template-columns: 1fr;
+    direction: ltr;
+    gap: 1.5rem;
+  }
+}
+
+.svc-visual {
+  background: var(--steel-mid);
+  border: 1px solid rgba(255,255,255,0.07);
+  height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.svc-block:hover .svc-visual { border-color: rgba(41,169,225,0.3); }
+.svc-icon-big {
+  font-size: 3.5rem;
+  z-index: 1;
+  transition: transform 0.3s;
+}
+.svc-block:hover .svc-icon-big { transform: scale(1.1); }
+.svc-no {
+  position: absolute;
+  bottom: -0.5rem; right: 0.5rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 5rem;
+  font-weight: 800;
+  color: rgba(255,255,255,0.04);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.svc-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  margin-bottom: 0.6rem;
+}
+.svc-summary {
+  font-size: 1rem;
+  color: var(--vke-blue-light);
+  font-style: italic;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+.svc-body {
+  font-size: 0.95rem;
+  color: var(--smoke);
+  line-height: 1.8;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, margin 0.3s;
+  margin-bottom: 0;
+}
+.svc-body.open {
+  max-height: 400px;
+  margin-bottom: 1.2rem;
+}
+.svc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+.svc-toggle {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid rgba(41,169,225,0.3);
+  color: var(--vke-blue);
+  padding: 0.45rem 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.svc-toggle:hover {
+  background: rgba(41,169,225,0.1);
+  border-color: var(--vke-blue);
+}
