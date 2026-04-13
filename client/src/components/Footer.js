@@ -15,7 +15,7 @@ export default function Footer() {
         <div className="footer-col">
           <div className="footer-heading">Quick Links</div>
           <ul className="footer-links">
-            {[['/', 'Home'],['/about','About Us'],['/services','Services'],['/projects','Projects'],['/contact','Contact']].map(([to, label]) => (
+            {[['/', 'Home'],['/about','About Us'],['/services','Services'],['/projects','Projects'],['/gallery','Gallery'],['/contact','Contact']].map(([to, label]) => (
               <li key={to}><Link to={to}>{label}</Link></li>
             ))}
           </ul>

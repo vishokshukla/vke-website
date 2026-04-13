@@ -218,7 +218,7 @@ export default function Contact() {
             </div>
 
             <a
-              href="https://maps.google.com?q=Gola+Gokarannath+Lakhimpur+Kheri+UP"
+              href="https://maps.app.goo.gl/wYdfiGASnV1oux4b8"
               target="_blank"
               rel="noreferrer"
               className="map-link-card"

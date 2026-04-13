@@ -3,6 +3,15 @@ import { Link, NavLink } from 'react-router-dom';
 import Logo from './Logo';
 import './Navbar.css';
 
+const NAV_ITEMS = [
+  ['/', 'Home'],
+  ['/about', 'About'],
+  ['/services', 'Services'],
+  ['/projects', 'Projects'],
+  ['/gallery', 'Gallery'],
+  ['/contact', 'Contact'],
+];
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -21,20 +30,17 @@ export default function Navbar() {
         </Link>
 
         <div className={`nav-links ${open ? 'open' : ''}`}>
-          {['/', '/about', '/services', '/projects', '/contact'].map((path, i) => {
-            const labels = ['Home', 'About', 'Services', 'Projects', 'Contact'];
-            return (
-              <NavLink
-                key={path}
-                to={path}
-                end={path === '/'}
-                className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
-                onClick={() => setOpen(false)}
-              >
-                {labels[i]}
-              </NavLink>
-            );
-          })}
+          {NAV_ITEMS.map(([path, label]) => (
+            <NavLink
+              key={path}
+              to={path}
+              end={path === '/'}
+              className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}
+              onClick={() => setOpen(false)}
+            >
+              {label}
+            </NavLink>
+          ))}
           <Link to="/contact" className="nav-cta" onClick={() => setOpen(false)}>
             Get a Quote
           </Link>
