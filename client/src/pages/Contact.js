@@ -227,7 +227,7 @@ export default function Contact() {
                 <div className="map-icon">🗺️</div>
                 <div>
                   <div className="map-title">View on Google Maps</div>
-                  <div className="map-sub">Gola Gokarannath, Kheri, UP</div>
+                  <div className="map-sub">V K Engineering, Gola Gokarannath, Kheri, UP</div>
                 </div>
                 <div className="map-arrow">→</div>
               </div>
