@@ -218,7 +218,7 @@ export default function Contact() {
             </div>
 
             <a
-              href="https://maps.app.goo.gl/wYdfiGASnV1oux4b8"
+              href="https://maps.app.goo.gl/5L5BEyNDVs3ft1xC6"
               target="_blank"
               rel="noreferrer"
               className="map-link-card"
@@ -227,7 +227,7 @@ export default function Contact() {
                 <div className="map-icon">🗺️</div>
                 <div>
                   <div className="map-title">View on Google Maps</div>
-                  <div className="map-sub">V K Engineering, Gola Gokarannath, Kheri, UP</div>
+                  <div className="map-sub">V K ENGINEERING</div>
                 </div>
                 <div className="map-arrow">→</div>
               </div>
