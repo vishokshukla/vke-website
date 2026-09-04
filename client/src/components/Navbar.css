@@ -105,3 +105,15 @@
   .nav-link.active, .nav-link:hover { border-left-color: var(--vke-blue); border-bottom: none; }
   .nav-cta { margin: 0.5rem 2rem; }
 }
+
+/* Auth additions */
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.nav-auth-mobile { display: none; }
+@media(max-width: 900px) {
+  .nav-right { display: none; }
+  .nav-auth-mobile { display: block; border-top: 1px solid rgba(255,255,255,0.06); margin-top: 0.5rem; padding-top: 0.5rem; }
+}

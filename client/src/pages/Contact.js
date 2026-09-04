@@ -1,75 +1,80 @@
 import React, { useState } from 'react';
 import Footer from '../components/Footer';
+import { useAuth } from '../context/AuthContext';
 import './Contact.css';
 
 const SERVICES_LIST = [
-  'Conventional Fire Alarm System',
-  'Addressable Fire Alarm System',
-  'Fire Hydrant System',
-  'Sprinkler System (Water / Foam)',
-  'Fire Extinguishers',
-  'Fire Exhaust & Smoke Management System',
-  'Fire Doors & Fire-Rated Assemblies',
-  'CO2 / Foam Suppression System',
-  'Water Mist / Dry Powder System',
-  'FM-200 Gas Extinguishing System',
-  'Annual Maintenance Contract (AMC)',
-  'Fabrication Work',
-  'Multiple / Full Package',
-  'Other (describe below)',
+  'Conventional Fire Alarm System','Addressable Fire Alarm System',
+  'Fire Hydrant System','Sprinkler System (Water / Foam)',
+  'Fire Extinguishers','Fire Exhaust & Smoke Management System',
+  'Fire Doors & Fire-Rated Assemblies','CO2 / Foam Suppression System',
+  'Water Mist / Dry Powder System','FM-200 Gas Extinguishing System',
+  'Annual Maintenance Contract (AMC)','Fabrication Work',
+  'Multiple / Full Package','Other (describe below)',
 ];
-
 const BUILDING_TYPES = [
-  'Commercial Office Building',
-  'Hospital / Healthcare Facility',
-  'Hotel / Resort',
-  'Educational Institution',
-  'Industrial / Factory / Warehouse',
-  'Government / Public Building',
-  'Residential Complex / Apartment',
-  'Shopping Mall / Retail',
-  'Data Centre / IT / Telecom',
-  'Metro / Transit / Infrastructure',
-  'Cold Storage / Logistics',
-  'Other',
+  'Commercial Office Building','Hospital / Healthcare Facility',
+  'Hotel / Resort','Educational Institution','Industrial / Factory / Warehouse',
+  'Government / Public Building','Residential Complex / Apartment',
+  'Shopping Mall / Retail','Data Centre / IT / Telecom',
+  'Metro / Transit / Infrastructure','Cold Storage / Logistics','Other',
 ];
 
-const initialForm = {
-  name: '', company: '', phone: '', email: '',
-  location: '', service: '', buildingType: '', message: ''
-};
+const init = (user) => ({
+  name: user?.name || '', company: '',
+  phone: user?.phone || '', email: user?.email || '',
+  location: '', service: '', buildingType: '', message: '',
+});
 
 export default function Contact() {
-  const [form, setForm] = useState(initialForm);
-  const [status, setStatus] = useState('idle'); // idle | loading | success | error
-  const [errorMsg, setErrorMsg] = useState('');
+  const { user, authFetch } = useAuth();
+  const [form, setForm]     = useState(() => init(user));
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState('idle');
+  const [apiError, setApiError] = useState('');
 
-  const handleChange = e => {
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  const validate = () => {
+    const e = {};
+    if (!form.name.trim())     e.name     = 'Name is required';
+    if (!form.phone.trim())    e.phone    = 'Phone is required';
+    else if (!/^[6-9]\d{9}$/.test(form.phone)) e.phone = 'Invalid Indian mobile number';
+    if (!form.email.trim())    e.email    = 'Email is required';
+    else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'Invalid email';
+    if (!form.location.trim()) e.location = 'Location is required';
+    if (!form.service)         e.service  = 'Please select a service';
+    return e;
   };
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setStatus('loading');
-    setErrorMsg('');
+    const errs = validate();
+    if (Object.keys(errs).length) { setErrors(errs); return; }
+    setStatus('loading'); setApiError('');
+
     try {
-      const res = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
-      if (data.success) {
+      // Use authFetch if logged in (attaches token to link enquiry to user)
+      const res = user
+        ? await authFetch('/api/enquiries', { method:'POST', body: JSON.stringify(form) })
+        : await fetch('/api/enquiries', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(form) }).then(async r => ({ ok:r.ok, data:await r.json() }));
+
+      if (res.ok || res.data?.success) {
         setStatus('success');
-        setForm(initialForm);
+        setForm(init(user));
+        setErrors({});
       } else {
-        setStatus('error');
-        setErrorMsg(data.message || 'Something went wrong. Please try again.');
+        const msg = res.data?.errors?.[0]?.msg || res.data?.message || 'Submission failed';
+        setApiError(msg);
+        setStatus('idle');
       }
     } catch (err) {
-      setStatus('error');
-      setErrorMsg('Network error. Please check your connection and try again.');
+      setApiError('Network error. Please try again.');
+      setStatus('idle');
     }
+  };
+
+  const set = (field) => (e) => {
+    setForm(f => ({...f, [field]: e.target.value}));
+    setErrors(er => ({...er, [field]: ''}));
   };
 
   return (
@@ -85,149 +90,144 @@ export default function Contact() {
 
       <section className="contact-section">
         <div className="container contact-grid">
-
-          {/* FORM */}
           <div className="contact-form-area">
             <div className="form-header">
               <h2>Send an Enquiry</h2>
               <p>Fields marked <span className="req">*</span> are required.</p>
+              {user && (
+                <div className="alert info" style={{ marginTop:'0.75rem' }}>
+                  ✓ Logged in as <strong>{user.name}</strong> — this enquiry will be linked to your account so you can track it.
+                </div>
+              )}
             </div>
 
             {status === 'success' ? (
               <div className="success-card">
                 <div className="success-icon">✅</div>
                 <h3>Enquiry Received!</h3>
-                <p>Thank you for reaching out. Our team will contact you within 24 hours to discuss your requirements.</p>
-                <button className="btn-primary" onClick={() => setStatus('idle')} style={{ marginTop: '1.5rem' }}>
+                <p>Thank you. Our team will contact you within 24 hours.</p>
+                {user && <p style={{marginTop:'0.75rem',fontSize:'0.88rem',color:'var(--vke-blue)'}}>You can track this enquiry in <a href="/portal/enquiries" style={{color:'var(--vke-blue)',fontWeight:600}}>My Portal →</a></p>}
+                <button className="btn-primary" onClick={() => setStatus('idle')} style={{ marginTop:'1.5rem', clipPath:'none', borderRadius:4 }}>
                   Send Another Enquiry
                 </button>
               </div>
             ) : (
-              <form className="enquiry-form" onSubmit={handleSubmit}>
+              <form className="enquiry-form" onSubmit={handleSubmit} noValidate>
+                {apiError && <div className="alert error" style={{marginBottom:'1rem'}}>{apiError}</div>}
                 <div className="form-row">
-                  <div className="form-group">
+                  <div className="form-field">
                     <label>Full Name <span className="req">*</span></label>
-                    <input type="text" name="name" value={form.name} onChange={handleChange}
-                      placeholder="Your full name" required className="form-control" />
+                    <input type="text" className={`form-control ${errors.name?'input-err':''}`} placeholder="Your full name" value={form.name} onChange={set('name')} />
+                    {errors.name && <div className="input-error">{errors.name}</div>}
                   </div>
-                  <div className="form-group">
+                  <div className="form-field">
                     <label>Company / Organisation</label>
-                    <input type="text" name="company" value={form.company} onChange={handleChange}
-                      placeholder="Your company" className="form-control" />
+                    <input type="text" className="form-control" placeholder="Your company" value={form.company} onChange={set('company')} />
                   </div>
                 </div>
                 <div className="form-row">
-                  <div className="form-group">
+                  <div className="form-field">
                     <label>Phone Number <span className="req">*</span></label>
-                    <input type="tel" name="phone" value={form.phone} onChange={handleChange}
-                      placeholder="+91 XXXXX XXXXX" required className="form-control" />
+                    <input type="tel" className={`form-control ${errors.phone?'input-err':''}`} placeholder="98XXXXXXXX" value={form.phone} onChange={set('phone')} />
+                    {errors.phone && <div className="input-error">{errors.phone}</div>}
                   </div>
-                  <div className="form-group">
+                  <div className="form-field">
                     <label>Email Address <span className="req">*</span></label>
-                    <input type="email" name="email" value={form.email} onChange={handleChange}
-                      placeholder="you@example.com" required className="form-control" />
+                    <input type="email" className={`form-control ${errors.email?'input-err':''}`} placeholder="you@example.com" value={form.email} onChange={set('email')} />
+                    {errors.email && <div className="input-error">{errors.email}</div>}
                   </div>
                 </div>
-                <div className="form-group">
+                <div className="form-field">
                   <label>Project / Site Location <span className="req">*</span></label>
-                  <input type="text" name="location" value={form.location} onChange={handleChange}
-                    placeholder="City, District, State" required className="form-control" />
+                  <input type="text" className={`form-control ${errors.location?'input-err':''}`} placeholder="City, District, State" value={form.location} onChange={set('location')} />
+                  {errors.location && <div className="input-error">{errors.location}</div>}
                 </div>
                 <div className="form-row">
-                  <div className="form-group">
+                  <div className="form-field">
                     <label>Service Required <span className="req">*</span></label>
-                    <select name="service" value={form.service} onChange={handleChange} required className="form-control">
-                      <option value="" disabled>Select a service...</option>
+                    <select className={`form-control ${errors.service?'input-err':''}`} value={form.service} onChange={set('service')}>
+                      <option value="">Select a service...</option>
                       {SERVICES_LIST.map(s => <option key={s}>{s}</option>)}
                     </select>
+                    {errors.service && <div className="input-error">{errors.service}</div>}
                   </div>
-                  <div className="form-group">
+                  <div className="form-field">
                     <label>Building Type</label>
-                    <select name="buildingType" value={form.buildingType} onChange={handleChange} className="form-control">
+                    <select className="form-control" value={form.buildingType} onChange={set('buildingType')}>
                       <option value="">Select building type...</option>
                       {BUILDING_TYPES.map(b => <option key={b}>{b}</option>)}
                     </select>
                   </div>
                 </div>
-                <div className="form-group">
+                <div className="form-field">
                   <label>Message / Requirements</label>
-                  <textarea name="message" value={form.message} onChange={handleChange}
-                    placeholder="Describe your project, approximate area, timeline or any specific requirements..."
-                    className="form-control" rows={5} />
+                  <textarea className="form-control" placeholder="Describe your project, area, timeline or specific requirements..." rows={5} value={form.message} onChange={set('message')} />
                 </div>
-
-                {status === 'error' && (
-                  <div className="error-msg">⚠️ {errorMsg}</div>
-                )}
-
-                <button type="submit" className="btn-primary submit-btn" disabled={status === 'loading'}>
+                <button type="submit" className="form-submit" disabled={status === 'loading'}>
                   {status === 'loading' ? '⏳ Submitting...' : '🔥 Submit Enquiry →'}
                 </button>
+                {!user && (
+                  <p style={{ fontSize:'0.8rem', color:'var(--smoke)', marginTop:'0.75rem', textAlign:'center' }}>
+                    <a href="/login" style={{ color:'var(--vke-blue)' }}>Sign in</a> to track your enquiry in real time
+                  </p>
+                )}
               </form>
             )}
           </div>
 
-          {/* INFO */}
-          <div className="contact-info">
+          <div className="contact-info-area">
             <div className="info-card">
               <div className="info-card-title">📍 Our Office</div>
               <div className="info-body">
                 <strong>V K Engineering</strong><br />
-                Moh. Nichi Bhood, Ward No. 8,<br />
-                Near PWD, Gola Gokarannath,<br />
+                Moh. Nichi Bhood, Ward No. 8,<br />Near PWD, Gola Gokarannath,<br />
                 Lakhimpur-Kheri, UP – 262802
               </div>
             </div>
-
             <div className="info-card">
               <div className="info-card-title">📞 Contact Numbers</div>
               <div className="info-rows">
-                <a href="tel:+918299138247" className="info-row-link">
-                  <span>📱</span> +91 8299138247
-                </a>
-                <a href="tel:+919839452401" className="info-row-link">
-                  <span>📱</span> +91 9839452401
-                </a>
-                <a href="mailto:shuklavinod751@gmail.com" className="info-row-link">
-                  <span>✉️</span> shuklavinod751@gmail.com
-                </a>
+                <a href="tel:+918299138247" className="info-row-link"><span>📱</span> +91 8299138247</a>
+                <a href="tel:+919839452401" className="info-row-link"><span>📱</span> +91 9839452401</a>
+                <a href="mailto:shuklavinod751@gmail.com" className="info-row-link"><span>✉️</span> shuklavinod751@gmail.com</a>
+                <a href="https://wa.me/919839452401" target="_blank" rel="noreferrer" className="info-row-link"><span>💬</span> WhatsApp Us</a>
               </div>
             </div>
-
             <div className="info-card">
               <div className="info-card-title">🕐 Working Hours</div>
               <div className="info-body">
-                <strong style={{ color: 'var(--white)' }}>Monday – Saturday</strong><br />
+                <strong style={{ color:'var(--white)' }}>Monday – Saturday</strong><br />
                 9:00 AM – 6:00 PM<br />
-                <span style={{ color: 'var(--vke-blue)', fontSize: '0.85rem', marginTop: '0.5rem', display: 'block' }}>
-                  Emergency support available on request
-                </span>
+                <span style={{ color:'var(--vke-blue)', fontSize:'0.85rem', marginTop:'0.5rem', display:'block' }}>Emergency support available on request</span>
               </div>
             </div>
-
+            {!user && (
             <div className="info-card">
-              <div className="info-card-title">📋 Legal Details</div>
-              <div className="legal-rows">
-                {[['GST','09CDLPS0999C1Z0'],['PAN','CDLPS0999C'],['PF','UPLKO1694564000'],['ESIC','30000662580001019']].map(([k,v]) => (
-                  <div className="legal-row" key={k}>
-                    <span className="legal-key">{k}</span>
-                    <span className="legal-val">{v}</span>
-                  </div>
-                ))}
+              <div className="info-card-title">🔑 Track Your Enquiry</div>
+              <div className="info-body">
+                <p style={{ marginBottom:'0.75rem' }}>Create an account to track your enquiry status, get updates and escalate if needed.</p>
+                <div style={{ display:'flex', gap:'0.5rem', flexWrap:'wrap' }}>
+                  <a href="/register" className="btn-sm primary">Register</a>
+                  <a href="/login" className="btn-sm ghost">Login</a>
+                </div>
               </div>
             </div>
-
-            <a
-              href="https://maps.app.goo.gl/5L5BEyNDVs3ft1xC6"
-              target="_blank"
-              rel="noreferrer"
-              className="map-link-card"
-            >
+            )}
+            {user && (
+            <div className="info-card">
+              <div className="info-card-title">📋 Track Your Enquiry</div>
+              <div className="info-body">
+                <p style={{ marginBottom:'0.75rem' }}>You are logged in. View and track all your submitted enquiries in real time.</p>
+                <a href="/portal/enquiries" className="btn-sm primary">View My Enquiries →</a>
+              </div>
+            </div>
+            )}
+            <a href="https://maps.google.com?q=Gola+Gokarannath+Lakhimpur+Kheri+UP" target="_blank" rel="noreferrer" className="map-link-card">
               <div className="map-card-content">
                 <div className="map-icon">🗺️</div>
                 <div>
                   <div className="map-title">View on Google Maps</div>
-                  <div className="map-sub">V K ENGINEERING</div>
+                  <div className="map-sub">Gola Gokarannath, Kheri, UP</div>
                 </div>
                 <div className="map-arrow">→</div>
               </div>
@@ -235,7 +235,6 @@ export default function Contact() {
           </div>
         </div>
       </section>
-
       <Footer />
     </div>
   );
