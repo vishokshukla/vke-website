@@ -1,152 +1,213 @@
-# VKE Website — Setup & Deployment Guide
+# VKE Website v2 — Complete Setup Guide
+# MongoDB · Auth · Admin Portal · User Portal · PDF Generator
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-## RUNNING LOCALLY — Step by Step
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## STEP 1 — MongoDB Atlas Setup
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-### Step 1 — Prerequisites (install once)
-Download Node.js LTS from https://nodejs.org and install it.
+1. Go to cloud.mongodb.com → sign in
+2. Click your cluster → Database Access → Edit user "admin"
+3. Set a strong password → Save
+4. Network Access → Add IP Address → Allow from Anywhere (0.0.0.0/0)
 
-Verify in Command Prompt:
-  node --version   → should show v18 or v20 or v22
-  npm --version    → should show 9 or 10
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## STEP 2 — Create server/.env
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-### Step 2 — Install ALL dependencies
-Open Command Prompt inside the vke-website folder:
+  cd server
+  copy .env.example .env      (Windows)
+  cp   .env.example .env      (Mac/Linux)
+
+Then open server/.env and set:
+
+  MONGODB_URI   — replace YOUR_PASSWORD with your Atlas password
+  JWT_SECRET    — generate with:
+                  node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+
+Your Gmail credentials are already in the file.
+SMS/WhatsApp keys can be added later via Admin → Settings.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## STEP 3 — Create client/.env.local  (for Google Sign-In)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  cd client
+  copy .env.local.example .env.local
+  (Fill in REACT_APP_GOOGLE_CLIENT_ID if you want Google login)
+
+To get Google Client ID:
+  1. console.cloud.google.com → Create project
+  2. APIs & Services → Credentials → Create OAuth 2.0 Client ID
+  3. Application type: Web application
+  4. Authorised JS origins: http://localhost:3000
+  5. Copy the Client ID into client/.env.local
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## STEP 4 — Install all dependencies
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Open Command Prompt in the vke-v2 folder:
 
   npm run install:all
 
-This runs npm install in three places: root, client/, and server/.
-It takes 2–3 minutes the first time.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## STEP 5 — Seed the database  (run ONCE only)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-### Step 3 — Create your .env file
+  npm run seed
 
-  cd server
-  copy .env.example .env
+Creates:
+  ✅ Admin user: admin@vkengineering.in / Admin@1234
+  ✅ 48 projects (5 featured on home page)
+  ✅ 9 default services
+  ✅ Staff details (5 roles)
+  ✅ All settings from .env
 
-Then open server\.env in Notepad and fill in your real values.
-Save the file. Go back to the root:
+⚠️  CHANGE THE ADMIN PASSWORD immediately after first login!
 
-  cd ..
-
-### Step 4 — Run the website
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## STEP 6 — Run locally
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   npm run dev
 
-Open browser: http://localhost:3000
-API runs at:  http://localhost:5000
+  Website:          http://localhost:3000
+  Admin Panel:      http://localhost:3000/admin
+  User Portal:      http://localhost:3000/portal
+  API Health Check: http://localhost:5000/api/health
 
-The console shows which notifications are active:
-  Email            ✅  (GMAIL_PASS)
-  SMS              ✅  (FAST2SMS_KEY)
-  WhatsApp (Bot)   ✅  (CALLMEBOT_APIKEY)
-  WhatsApp (Twilio)❌ not set
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## STEP 7 — Deploy to Vercel
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-## DEPLOYING ON VERCEL
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Push this folder to GitHub (use GitHub Desktop)
+   ⚠️  .gitignore already blocks .env files — they stay local
 
-Vercel hosts both the React frontend and Node.js API together.
-Free plan is enough for this website.
+2. Go to vercel.com → New Project → Import from GitHub
 
-### Step 1 — Push code to GitHub
-1. Create account at github.com
-2. Create new repository called "vke-website"
-3. Upload your vke-website folder to it
-   (Use GitHub Desktop app — easiest: desktop.github.com)
+3. Vercel Settings → Environment Variables → Add ALL of these:
 
-   IMPORTANT: .env file is in .gitignore — it will NOT be uploaded.
-   Your credentials stay on your computer only.
+   Variable Name              Value
+   ───────────────────────────────────────────────────────
+   MONGODB_URI                full connection string with password
+   JWT_SECRET                 your 64-char random string
+   GOOGLE_CLIENT_ID           your google client id (if using)
+   GMAIL_USER                 shuklavinod751@gmail.com
+   GMAIL_PASS                 ukbwsinluaoxvkdx
+   NOTIFY_EMAIL               shuklavinod751@gmail.com
+   NOTIFY_PHONE               9839452401
+   FAST2SMS_KEY               (from fast2sms.com)
+   CALLMEBOT_PHONE            919839452401
+   CALLMEBOT_APIKEY           (from callmebot activation)
+   CLIENT_URL                 https://your-project.vercel.app
+   REACT_APP_GOOGLE_CLIENT_ID your google client id
 
-### Step 2 — Deploy to Vercel
-1. Go to vercel.com → Sign up with GitHub
-2. Click "Add New Project"
-3. Import your vke-website repository
-4. Vercel auto-detects the vercel.json config
-5. Click Deploy — first deploy takes ~2 minutes
+   Set Environment: Production + Preview + Development for all
 
-### Step 3 — Set Environment Variables on Vercel
-This replaces your .env file on the server.
+4. Click Deploy
 
-In Vercel dashboard:
-  → Your project → Settings → Environment Variables
+5. After deploy, run seed once against live DB:
+   - Add MONGODB_URI to your local .env if not already
+   - Run: npm run seed
+   (or connect via MongoDB Atlas and it runs against the same DB)
 
-Add each variable one by one:
+6. Update Google OAuth:
+   - console.cloud.google.com → your project → Credentials
+   - Add your Vercel URL to Authorised JavaScript Origins
+   - Add https://your-project.vercel.app to Authorised redirect URIs
 
-  Variable Name        Value
-  ─────────────────────────────────────────
-  GMAIL_USER           shuklavinod751@gmail.com
-  GMAIL_PASS           your_16_char_app_password
-  NOTIFY_EMAIL         shuklavinod751@gmail.com
-  NOTIFY_PHONE         9839452401
-  FAST2SMS_KEY         your_fast2sms_key
-  CALLMEBOT_PHONE      919839452401
-  CALLMEBOT_APIKEY     your_callmebot_key
-  TWILIO_SID           (only if using Twilio)
-  TWILIO_TOKEN         (only if using Twilio)
-  TWILIO_WA_FROM       whatsapp:+14155238886
-  TWILIO_WA_TO         whatsapp:+919839452401
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## FULL FEATURE LIST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  Environment: select "Production", "Preview", and "Development"
+PUBLIC WEBSITE
+  ✅ Home — hero, featured projects (admin-selectable), services, stats
+  ✅ About — company history, team
+  ✅ Services — fetched live from DB (admin can add/edit)
+  ✅ Projects — full list with filter & search (from DB)
+  ✅ Project Detail — description, images, logo, Google Maps link
+  ✅ Gallery — shows only images marked "show in gallery"
+  ✅ Contact — enquiry form with validation, links to portal
 
-Click Save after each one.
+AUTH
+  ✅ Register — email or phone, 8-char password, live strength meter
+  ✅ Login — email or phone + password, or Google Sign-In
+  ✅ Forgot Password — email reset link (1-hour expiry)
+  ✅ Reset Password — token verified, strength enforced
+  ✅ Validation — Indian phone format, email format enforced everywhere
+  ✅ Google OAuth — avatar pulled from Google automatically
 
-### Step 4 — Redeploy after adding env vars
-In Vercel dashboard → Deployments → click the three dots on latest → Redeploy
-(Environment variables only take effect after a fresh deploy)
+ADMIN PANEL  (/admin)
+  ✅ Dashboard — live stats, recent enquiries, overdue alerts
+  ✅ Enquiries — filter, search, pagination, escalation banner
+  ✅ Enquiry Detail — full info, status update, notes, file upload
+  ✅ Send Quotation — upload PDF → send to user email as attachment
+                      Admin notified when delivered
+  ✅ Status History — every change logged with who changed it
+  ✅ User Notification — email sent to user on every status change
+  ✅ Projects — add/edit/delete, upload images, showInGallery flag
+  ✅ Featured Projects — choose which projects appear on home page
+  ✅ Services — add/edit/delete/reorder services (live on website)
+  ✅ Staff Details — add/edit roles & quantities (appears in PDF)
+  ✅ Users — role management, activate/deactivate
+  ✅ Settings — change ALL notification credentials from UI (no code)
+  ✅ Monitoring — server health, memory, DB status, app logs, auto-refresh
+  ✅ Company Profile PDF — one-click download with live data:
+                            cover page, logo, services, projects, staff, legal
 
-### Step 5 — Add custom domain (optional)
-In Vercel dashboard → Your project → Settings → Domains
-Add your domain (e.g. vkengineering.in) and follow the DNS instructions.
+USER PORTAL  (/portal)
+  ✅ Dashboard — stats summary, recent enquiries
+  ✅ My Enquiries — full list with progress tracker (Submitted → Won)
+  ✅ Escalate — raise escalation if no response for 48hrs
+              Admin notified immediately via email+SMS+WhatsApp
+  ✅ Profile — edit name/phone, change password
+  ✅ Photo Upload — upload profile picture
+              Google users get Google photo automatically
+  ✅ Notifications — user receives:
+              • Confirmation email when enquiry submitted
+              • Status change email (every update)
+              • WhatsApp when status changes
+              • Quotation PDF as email attachment when sent
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NOTIFICATIONS  (all configurable from Admin → Settings)
+  ✅ Email (Gmail SMTP)
+  ✅ SMS (Fast2SMS — 500 free/month)
+  ✅ WhatsApp (CallMeBot — completely free)
+  ✅ WhatsApp (Twilio — optional, paid)
+  ✅ User Confirmation Email on new enquiry
+  ✅ User Status Update Email on every change
+  ✅ Quotation Email with PDF attachment to user
+  ✅ Admin notified when quotation is successfully sent
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ## TROUBLESHOOTING
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-ERROR: Cannot find module 'dotenv'
-  Fix: You did not run npm install inside the server folder.
-  Run:   cd server && npm install && cd ..
+"Cannot find module 'dotenv'"
+  → cd server && npm install && cd ..
 
-ERROR: react-scripts command not found
-  Fix: Client dependencies not installed.
-  Run:   cd client && npm install && cd ..
+"react-scripts: command not found"
+  → cd client && npm install && cd ..
 
-ERROR: EADDRINUSE :::5000 (port already in use)
-  Fix: Add PORT=3001 to server/.env
+MongoDB connection failed
+  → Check password in MONGODB_URI has no < > brackets
+  → Check Atlas Network Access allows 0.0.0.0/0
 
-ERROR: Proxy error ECONNREFUSED
-  This means the React app (port 3000) is running but the
-  Node server (port 5000) crashed. Check the [0] server log
-  lines above in the console for the real error.
+Keeps logging out
+  → JWT_SECRET must be identical in .env and Vercel env vars
 
-ERROR: Email not arriving
-  1. GMAIL_PASS must be a 16-char App Password, NOT your Gmail password
-  2. Enable 2-Step Verification first at myaccount.google.com
-  3. Check spam/junk folder
+Google login "client_id missing"
+  → REACT_APP_GOOGLE_CLIENT_ID must be in client/.env.local
+  → For Vercel: add REACT_APP_GOOGLE_CLIENT_ID as env var
 
-ERROR: .env file not being read on Windows
-  File must be named exactly .env (no .txt extension)
-  In Notepad: File → Save As → filename: .env → Save as type: All Files
+Email not arriving (Vercel)
+  → All env vars must be in Vercel dashboard — .env is NOT uploaded
+  → Redeploy after adding env vars (required for them to take effect)
 
-ERROR on Vercel: notifications not working
-  Env vars were added but you didn't redeploy.
-  Go to Vercel → Deployments → Redeploy.
+Rate limit error (X-Forwarded-For)
+  → Fixed in server/index.js with app.set('trust proxy', 1)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-## FILE STRUCTURE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-vke-website/
-├── client/                   React frontend
-│   └── src/
-│       ├── assets/gallery/   ← DROP YOUR PHOTOS HERE
-│       ├── pages/            Home, About, Services, Projects, Gallery, Contact
-│       └── components/       Navbar, Footer, Logo
-├── server/
-│   ├── .env.example          ← template (safe to share)
-│   ├── .env                  ← YOUR SECRETS (never share)
-│   ├── index.js              Express API
-│   └── data/projects.json    Projects list
-├── vercel.json               Vercel deployment config
-└── SETUP.md                  This file
+PDF not generating
+  → Uses browser print dialog — click "Save as PDF" in the dialog
+  → Make sure popups are not blocked in browser
 

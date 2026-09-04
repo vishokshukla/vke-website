@@ -1,16 +1,17 @@
 {
   "name": "vke-website",
-  "version": "1.0.0",
-  "description": "V K Engineering – Fire Protection Website",
+  "version": "2.0.0",
+  "description": "V K Engineering — Fire Protection Website v2",
   "scripts": {
-    "install:all": "npm install && npm run install:client && npm run install:server",
-    "install:client": "cd client && npm install",
+    "install:all":    "npm install && npm run install:server && npm run install:client",
     "install:server": "cd server && npm install",
-    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "install:client": "cd client && npm install",
+    "dev":    "concurrently \"npm run server\" \"npm run client\"",
     "server": "cd server && node index.js",
     "client": "cd client && npx react-scripts start",
-    "build": "cd client && npx react-scripts build",
-    "start": "cd server && NODE_ENV=production node index.js"
+    "build":  "cd client && npx react-scripts build",
+    "start":  "cd server && NODE_ENV=production node index.js",
+    "seed":   "cd server && node seed.js"
   },
   "devDependencies": {
     "concurrently": "^8.2.0"
