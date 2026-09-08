@@ -436,3 +436,9 @@ textarea.input { resize: vertical; min-height: 100px; }
 .modal-close:hover { color: var(--white); }
 .modal-body { padding: 1.5rem; }
 .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.07); display: flex; justify-content: flex-end; gap: 0.75rem; }
+
+/* LazyImage shimmer */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}

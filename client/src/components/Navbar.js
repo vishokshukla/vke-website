@@ -33,7 +33,7 @@ export default function Navbar() {
     setOpen(false);
   };
 
-  // Avatar — Google photo, uploaded photo, or initial
+  // Avatar — Google URL, or initial. avatarImageId is loaded by Profile page only (too expensive in navbar)
   const AvatarBadge = ({ size = 22 }) => (
     <span style={{ width:size, height:size, borderRadius:'50%', overflow:'hidden', background:'var(--vke-blue)', display:'flex', alignItems:'center', justifyContent:'center', fontSize: size * 0.45 + 'px', fontWeight:700, flexShrink:0 }}>
       {user?.avatar

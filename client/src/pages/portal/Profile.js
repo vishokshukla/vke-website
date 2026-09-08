@@ -1,5 +1,20 @@
 import React, { useState, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import LazyImage from '../../components/LazyImage';
+
+// Inline avatar fetcher for Image collection avatars
+function LazyImageInline({ imageId, initials }) {
+  const [src, setSrc] = React.useState(null);
+  React.useEffect(() => {
+    if (!imageId) return;
+    fetch('/api/images/' + imageId + '/data')
+      .then(r => r.json())
+      .then(d => { if (d.success) setSrc(d.data.data); })
+      .catch(() => {});
+  }, [imageId]);
+  if (!src) return <span style={{ fontFamily:'Barlow Condensed,sans-serif', fontWeight:800, fontSize:'2rem', color:'var(--white)' }}>{initials}</span>;
+  return <img src={src} alt="avatar" style={{ width:'100%', height:'100%', objectFit:'cover' }} />;
+}
 
 export default function PortalProfile() {
   const { user, authFetch, saveAuth, token } = useAuth();
@@ -29,12 +44,15 @@ export default function PortalProfile() {
   const uploadPhoto = async () => {
     if (!previewSrc || previewSrc === user?.avatar) { showAlert('error','Please select a new photo first'); return; }
     setUploading(true);
-    const { ok, data } = await authFetch('/api/auth/me/photo', {
+    // Upload to dedicated Image collection
+    const { ok, data } = await authFetch('/api/images/avatar', {
       method: 'POST',
-      body: JSON.stringify({ photoData: previewSrc }),
+      body: JSON.stringify({ data: previewSrc, mimeType: 'image/jpeg' }),
     });
     if (ok) {
-      saveAuth(token, data.user);
+      // Refresh user profile so avatarImageId is updated
+      const meRes = await authFetch('/api/auth/me');
+      if (meRes.ok) saveAuth(token, meRes.data.user);
       showAlert('success', 'Profile photo updated!');
     } else {
       showAlert('error', data.message || 'Failed to upload photo');
@@ -69,7 +87,10 @@ export default function PortalProfile() {
     setSaving(false);
   };
 
-  const avatarSrc = previewSrc || user?.avatar;
+  // avatarImageId = uploaded photo stored in Image collection
+  // avatar = Google OAuth photo URL (external URL)
+  const avatarSrc = previewSrc || user?.avatar || null;
+  const avatarImageId = !previewSrc && !user?.avatar && user?.avatarImageId ? user.avatarImageId : null;
   const initials  = user?.name?.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
 
   return (
@@ -89,7 +110,9 @@ export default function PortalProfile() {
             <div style={{ width:90, height:90, borderRadius:'50%', overflow:'hidden', border:'3px solid var(--vke-blue)', background:'var(--steel-light)', display:'flex', alignItems:'center', justifyContent:'center' }}>
               {avatarSrc
                 ? <img src={avatarSrc} alt="avatar" style={{ width:'100%', height:'100%', objectFit:'cover' }} />
-                : <span style={{ fontFamily:'Barlow Condensed,sans-serif', fontWeight:800, fontSize:'2rem', color:'var(--white)' }}>{initials}</span>
+                : avatarImageId
+                  ? <LazyImageInline imageId={avatarImageId} initials={initials} />
+                  : <span style={{ fontFamily:'Barlow Condensed,sans-serif', fontWeight:800, fontSize:'2rem', color:'var(--white)' }}>{initials}</span>
               }
             </div>
             {user?.googleId && (

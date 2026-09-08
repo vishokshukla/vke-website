@@ -62,6 +62,8 @@ app.use('/api/auth',      require('./routes/auth'));
 app.use('/api/enquiries', require('./routes/enquiries'));
 app.use('/api/projects',  require('./routes/projects'));
 app.use('/api/services',  require('./routes/services'));
+app.use('/api/gallery',   require('./routes/gallery'));
+app.use('/api/images',    require('./routes/images'));
 app.use('/api/admin',     require('./routes/admin'));
 app.use('/api/logs',      require('./routes/logs'));
 

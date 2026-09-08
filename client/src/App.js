@@ -33,6 +33,7 @@ import AdminUsers        from './pages/admin/Users';
 import AdminSettings     from './pages/admin/Settings';
 import Monitoring        from './pages/admin/Monitoring';
 import CompanyProfile    from './pages/admin/CompanyProfile';
+import AdminGallery      from './pages/admin/Gallery';
 
 // Portal pages
 import PortalLayout   from './pages/portal/PortalLayout';
@@ -101,6 +102,7 @@ function App() {
               <Route path="settings"          element={<AdminSettings />} />
               <Route path="monitoring"        element={<Monitoring />} />
               <Route path="company-profile"   element={<CompanyProfile />} />
+              <Route path="gallery"             element={<AdminGallery />} />
             </Route>
 
             {/* ── User Portal ──────────────────── */}

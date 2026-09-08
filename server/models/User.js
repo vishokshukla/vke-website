@@ -12,7 +12,9 @@ const userSchema = new mongoose.Schema({
   isVerified:   { type: Boolean, default: false },
   isActive:     { type: Boolean, default: true },
   lastLogin:    { type: Date },
-  loginHistory: [{ ip: String, device: String, at: Date }],
+  loginHistory:   [{ ip: String, device: String, at: Date }],
+  avatarImageId:  { type: mongoose.Schema.Types.ObjectId, ref: 'Image', default: null }, // points to Image collection
+  avatar:         { type: String, default: null }, // Google OAuth photo URL (external)
 }, { timestamps: true });
 
 // Hash password before saving

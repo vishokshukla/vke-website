@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import LazyImage from '../../components/LazyImage';
 
 const TAGS     = ['hydrant','sprinkler','alarm','fabrication','exhaust','fire-door'];
 const STATUSES = ['completed','ongoing','upcoming'];
@@ -10,12 +11,13 @@ export default function AdminProjects() {
   const { authFetch } = useAuth();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading]   = useState(true);
-  const [modal, setModal]       = useState(null); // null | 'add' | 'edit' | 'images'
+  const [modal, setModal]       = useState(null);
   const [form, setForm]         = useState(EMPTY);
   const [saving, setSaving]     = useState(false);
   const [alert, setAlert]       = useState(null);
   const [search, setSearch]     = useState('');
-  const [imgProject, setImgProject] = useState(null); // project being edited for images
+  const [imgProject, setImgProject] = useState(null);
+  const [imgList, setImgList]       = useState([]);
   const [uploading, setUploading]   = useState(false);
   const fileRef = useRef();
 
@@ -30,16 +32,15 @@ export default function AdminProjects() {
 
   useEffect(() => { load(); }, [load]);
 
+  const loadImages = useCallback(async (projectId) => {
+    const { ok, data } = await authFetch(`/api/admin/projects/${projectId}/images`);
+    if (ok) setImgList(data.data);
+  }, [authFetch]);
+
   const openAdd  = () => { setForm(EMPTY); setModal('add'); };
   const openEdit = (p) => { setForm({ ...p, tags:p.tags||[], year:p.year||'', mapLink:p.mapLink||'', description:p.description||'' }); setModal('edit'); };
-  const openImages = async (p) => {
-    // Load full project with images
-    const { ok, data } = await authFetch(`/api/projects/${p._id}`);
-    if (ok) setImgProject(data.data);
-    else setImgProject(p);
-    setModal('images');
-  };
-  const closeModal = () => { setModal(null); setForm(EMPTY); setImgProject(null); };
+  const openImages = async (p) => { setImgProject(p); await loadImages(p._id); setModal('images'); };
+  const closeModal = () => { setModal(null); setForm(EMPTY); setImgProject(null); setImgList([]); };
   const toggleTag  = (tag) => setForm(f => ({ ...f, tags: f.tags.includes(tag) ? f.tags.filter(t=>t!==tag) : [...f.tags, tag] }));
 
   const save = async () => {
@@ -60,25 +61,30 @@ export default function AdminProjects() {
   const remove = async (id) => {
     if (!window.confirm('Delete this project?')) return;
     await authFetch(`/api/admin/projects/${id}`, { method:'DELETE' });
-    showAlert('success', 'Project deleted');
-    load();
+    showAlert('success', 'Project deleted'); load();
   };
 
-  // ── Image handling ─────────────────────────────────────
+  // Upload image to Image collection via /api/images/project/:id
   const handleImageFile = (e) => {
     const files = Array.from(e.target.files);
     files.forEach(file => {
+      if (!file.type.startsWith('image/')) { showAlert('error', `${file.name} is not an image`); return; }
       const reader = new FileReader();
       reader.onload = async (ev) => {
+        // Compress before upload
+        const compressed = await compressImage(ev.target.result, 1200, 0.82);
         setUploading(true);
-        const { ok, data } = await authFetch(`/api/admin/projects/${imgProject._id}/images`, {
-          method:'POST',
-          body: JSON.stringify({ url: ev.target.result, caption: file.name.replace(/\.[^.]+$/,''), showInGallery: true })
+        const { ok } = await authFetch(`/api/images/project/${imgProject._id}`, {
+          method: 'POST',
+          body: JSON.stringify({
+            data: compressed,
+            mimeType: 'image/jpeg',
+            caption: file.name.replace(/\.[^.]+$/, ''),
+            showInGallery: true,
+          }),
         });
-        if (ok) {
-          setImgProject(data.data);
-          showAlert('success', 'Image uploaded');
-        } else showAlert('error', 'Upload failed');
+        if (ok) { showAlert('success', 'Image uploaded'); await loadImages(imgProject._id); }
+        else showAlert('error', 'Upload failed');
         setUploading(false);
       };
       reader.readAsDataURL(file);
@@ -86,19 +92,33 @@ export default function AdminProjects() {
     e.target.value = '';
   };
 
+  const compressImage = (dataUrl, maxDim, quality) => new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        const r = Math.min(maxDim/width, maxDim/height);
+        width = Math.round(width*r); height = Math.round(height*r);
+      }
+      const c = document.createElement('canvas');
+      c.width = width; c.height = height;
+      c.getContext('2d').drawImage(img, 0, 0, width, height);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.src = dataUrl;
+  });
+
   const updateImage = async (imgId, updates) => {
-    const { ok, data } = await authFetch(`/api/admin/projects/${imgProject._id}/images/${imgId}`, {
-      method:'PUT', body: JSON.stringify(updates)
-    });
-    if (ok) setImgProject(data.data);
+    const { ok } = await authFetch(`/api/images/${imgId}`, { method:'PUT', body:JSON.stringify(updates) });
+    if (ok) await loadImages(imgProject._id);
     else showAlert('error', 'Failed to update image');
   };
 
   const deleteImage = async (imgId) => {
     if (!window.confirm('Delete this image?')) return;
-    const { ok, data } = await authFetch(`/api/admin/projects/${imgProject._id}/images/${imgId}`, { method:'DELETE' });
-    if (ok) setImgProject(data.data);
-    else showAlert('error', 'Failed to delete image');
+    const { ok } = await authFetch(`/api/images/${imgId}`, { method:'DELETE' });
+    if (ok) { showAlert('success', 'Image deleted'); await loadImages(imgProject._id); }
+    else showAlert('error', 'Failed to delete');
   };
 
   const filtered = projects.filter(p =>
@@ -111,7 +131,7 @@ export default function AdminProjects() {
       <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'1.5rem', flexWrap:'wrap', gap:'1rem' }}>
         <div>
           <div className="section-eyebrow">Manage</div>
-          <h1 style={{ fontFamily:'Barlow Condensed, sans-serif', fontSize:'2rem', fontWeight:700, textTransform:'uppercase', color:'var(--white)', margin:0 }}>
+          <h1 style={{ fontFamily:'Barlow Condensed,sans-serif', fontSize:'2rem', fontWeight:700, textTransform:'uppercase', color:'var(--white)', margin:0 }}>
             Projects <span style={{ color:'var(--smoke)', fontSize:'1.2rem' }}>({projects.length})</span>
           </h1>
         </div>
@@ -128,13 +148,11 @@ export default function AdminProjects() {
         {loading ? <div className="page-loading" style={{minHeight:200}}><div className="spinner"/></div> : (
           <div style={{ overflowX:'auto' }}>
             <table className="data-table">
-              <thead>
-                <tr><th>#</th><th>Project Name</th><th>Location</th><th>System</th><th>Status</th><th>Images</th><th>Actions</th></tr>
-              </thead>
+              <thead><tr><th>#</th><th>Project Name</th><th>Location</th><th>System</th><th>Status</th><th>Images</th><th>Actions</th></tr></thead>
               <tbody>
                 {filtered.map(p => (
                   <tr key={p._id}>
-                    <td style={{ color:'var(--vke-blue)', fontFamily:'Barlow Condensed, sans-serif', fontWeight:700 }}>{String(p.no).padStart(2,'0')}</td>
+                    <td style={{ color:'var(--vke-blue)', fontFamily:'Barlow Condensed,sans-serif', fontWeight:700 }}>{String(p.no).padStart(2,'0')}</td>
                     <td>
                       <div style={{ color:'var(--white)', fontWeight:600 }}>{p.name}</div>
                       {p.year && <div style={{ fontSize:'0.72rem', color:'var(--smoke)' }}>{p.year}</div>}
@@ -143,9 +161,8 @@ export default function AdminProjects() {
                     <td style={{ maxWidth:200, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{p.system}</td>
                     <td><span className={`badge ${STATUS_COLORS[p.status]}`}>{p.status}</span></td>
                     <td>
-                      <button className="btn-sm ghost" onClick={() => openImages(p)} style={{ position:'relative' }}>
-                        🖼 Images
-                        {p.imageCount > 0 && <span style={{ position:'absolute', top:-6, right:-6, background:'var(--vke-blue)', color:'#fff', borderRadius:'50%', fontSize:'0.6rem', width:14, height:14, display:'flex', alignItems:'center', justifyContent:'center' }}>{p.imageCount}</span>}
+                      <button className="btn-sm ghost" onClick={() => openImages(p)}>
+                        🖼 Images {p.imageCount > 0 && <span style={{ background:'var(--vke-blue)', color:'#fff', borderRadius:10, fontSize:'0.65rem', padding:'1px 6px', marginLeft:4 }}>{p.imageCount}</span>}
                       </button>
                     </td>
                     <td>
@@ -210,7 +227,7 @@ export default function AdminProjects() {
                 </div>
                 <div className="form-field" style={{ gridColumn:'1/-1' }}>
                   <label>Detailed Description</label>
-                  <textarea className="input" rows={4} value={form.description||''} onChange={e=>setForm(f=>({...f,description:e.target.value}))} placeholder="Describe the project scope, challenges, solutions delivered..." />
+                  <textarea className="input" rows={4} value={form.description||''} onChange={e=>setForm(f=>({...f,description:e.target.value}))} placeholder="Describe scope, challenges, solutions..." />
                 </div>
                 <div className="form-field" style={{ gridColumn:'1/-1' }}>
                   <label>Tags</label>
@@ -236,47 +253,55 @@ export default function AdminProjects() {
       {/* Images Modal */}
       {modal === 'images' && imgProject && (
         <div className="modal-overlay" onClick={e => e.target===e.currentTarget && closeModal()}>
-          <div className="modal" style={{ maxWidth:800 }}>
+          <div className="modal" style={{ maxWidth:820 }}>
             <div className="modal-header">
               <h3>🖼 Images — {imgProject.name}</h3>
               <button className="modal-close" onClick={closeModal}>×</button>
             </div>
-            <div className="modal-body" style={{ maxHeight:'75vh', overflowY:'auto' }}>
-              {/* Upload */}
-              <div style={{ marginBottom:'1.5rem', padding:'1.5rem', background:'rgba(41,169,225,0.05)', border:'2px dashed rgba(41,169,225,0.3)', borderRadius:6, textAlign:'center' }}>
+            <div className="modal-body" style={{ maxHeight:'78vh', overflowY:'auto' }}>
+              {/* Upload zone */}
+              <div style={{ marginBottom:'1.5rem', padding:'1.2rem', background:'rgba(41,169,225,0.05)', border:'2px dashed rgba(41,169,225,0.3)', borderRadius:6, textAlign:'center' }}>
                 <input ref={fileRef} type="file" accept="image/*" multiple style={{ display:'none' }} onChange={handleImageFile} />
                 <button className="btn-sm primary" onClick={() => fileRef.current.click()} disabled={uploading}>
                   {uploading ? '⏳ Uploading...' : '📤 Upload Images'}
                 </button>
-                <p style={{ color:'var(--smoke)', fontSize:'0.78rem', marginTop:'0.5rem' }}>JPG, PNG, WEBP. Multiple files supported. Large images will be compressed.</p>
+                <p style={{ color:'var(--smoke)', fontSize:'0.75rem', marginTop:'0.5rem' }}>
+                  JPG, PNG, WEBP · Multiple files · Auto-compressed to 1200px JPEG · Stored separately from project data
+                </p>
               </div>
 
-              {/* Image grid */}
-              {imgProject.images?.length === 0 ? (
-                <p style={{ color:'var(--smoke)', textAlign:'center', padding:'2rem' }}>No images yet. Upload some above.</p>
+              {imgList.length === 0 ? (
+                <p style={{ color:'var(--smoke)', textAlign:'center', padding:'2rem', fontStyle:'italic' }}>No images yet. Upload above.</p>
               ) : (
-                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(200px, 1fr))', gap:'1rem' }}>
-                  {imgProject.images?.map(img => (
+                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(190px,1fr))', gap:'1rem' }}>
+                  {imgList.map(img => (
                     <div key={img._id} style={{ background:'var(--steel)', border:'1px solid rgba(255,255,255,0.07)', borderRadius:6, overflow:'hidden' }}>
-                      <div style={{ position:'relative', aspectRatio:'4/3', overflow:'hidden' }}>
-                        <img src={img.url} alt={img.caption} style={{ width:'100%', height:'100%', objectFit:'cover' }} />
-                        {img.isLogo && <span style={{ position:'absolute', top:6, left:6, background:'var(--gold)', color:'#000', borderRadius:3, fontSize:'0.6rem', fontWeight:700, padding:'2px 6px' }}>LOGO</span>}
-                        {!img.showInGallery && <span style={{ position:'absolute', top:6, right:6, background:'rgba(239,68,68,0.9)', color:'#fff', borderRadius:3, fontSize:'0.6rem', fontWeight:700, padding:'2px 6px' }}>NOT IN GALLERY</span>}
+                      <div style={{ position:'relative', aspectRatio:'4/3' }}>
+                        <LazyImage imageId={img._id} alt={img.caption}
+                          style={{ width:'100%', height:'100%' }} />
+                        {img.isProjectLogo && (
+                          <span style={{ position:'absolute', top:5, left:5, background:'var(--gold)', color:'#000', fontSize:'0.6rem', fontWeight:700, padding:'2px 6px', borderRadius:3 }}>LOGO</span>
+                        )}
+                        {!img.showInGallery && (
+                          <span style={{ position:'absolute', top:5, right:5, background:'rgba(239,68,68,0.85)', color:'#fff', fontSize:'0.6rem', fontWeight:700, padding:'2px 6px', borderRadius:3 }}>NOT IN GALLERY</span>
+                        )}
                       </div>
-                      <div style={{ padding:'0.75rem' }}>
+                      <div style={{ padding:'0.7rem' }}>
                         <input className="input" style={{ fontSize:'0.78rem', padding:'0.4rem 0.6rem', marginBottom:'0.5rem' }}
                           placeholder="Caption..." value={img.caption||''}
                           onChange={e => updateImage(img._id, { caption: e.target.value })} />
-                        <div style={{ display:'flex', flexDirection:'column', gap:'0.4rem' }}>
+                        <div style={{ display:'flex', flexDirection:'column', gap:'0.35rem' }}>
                           <label style={{ display:'flex', alignItems:'center', gap:'0.5rem', fontSize:'0.78rem', color:'var(--smoke)', cursor:'pointer' }}>
-                            <input type="checkbox" checked={!!img.isLogo} onChange={e => updateImage(img._id, { isLogo: e.target.checked })} />
+                            <input type="checkbox" checked={!!img.isProjectLogo}
+                              onChange={e => updateImage(img._id, { isProjectLogo: e.target.checked })} />
                             Project Logo
                           </label>
                           <label style={{ display:'flex', alignItems:'center', gap:'0.5rem', fontSize:'0.78rem', color:'var(--smoke)', cursor:'pointer' }}>
-                            <input type="checkbox" checked={img.showInGallery !== false} onChange={e => updateImage(img._id, { showInGallery: e.target.checked })} />
+                            <input type="checkbox" checked={img.showInGallery !== false}
+                              onChange={e => updateImage(img._id, { showInGallery: e.target.checked })} />
                             Show in Gallery
                           </label>
-                          <button className="btn-sm danger" style={{ marginTop:'0.25rem' }} onClick={() => deleteImage(img._id)}>🗑 Delete</button>
+                          <button className="btn-sm danger" style={{ marginTop:'0.2rem' }} onClick={() => deleteImage(img._id)}>🗑 Delete</button>
                         </div>
                       </div>
                     </div>
@@ -285,6 +310,9 @@ export default function AdminProjects() {
               )}
             </div>
             <div className="modal-footer">
+              <div style={{ fontSize:'0.78rem', color:'var(--smoke)', flex:1 }}>
+                {imgList.length} image{imgList.length!==1?'s':''} · stored in separate Image collection
+              </div>
               <button className="btn-sm primary" onClick={closeModal}>Done</button>
             </div>
           </div>
