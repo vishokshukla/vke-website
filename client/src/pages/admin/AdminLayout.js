@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import Logo from '../../components/Logo';
 import { useAuth } from '../../context/AuthContext';
 
 const NAV = [
@@ -31,19 +32,10 @@ export default function AdminLayout() {
       <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
         {/* Logo */}
         <div style={{ padding:'1.2rem 1.5rem', borderBottom:'1px solid rgba(41,169,225,0.1)', flexShrink:0 }}>
-          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-            <svg width="34" height="34" viewBox="0 0 100 100" fill="none">
-              <path d="M50 8 A44 44 0 1 1 49.9 8" stroke="#29A9E1" strokeWidth="9" strokeLinecap="round" fill="none" strokeDasharray="220 30"/>
-              <path d="M30 14 A 26 26 0 0 1 70 14" stroke="#29A9E1" strokeWidth="9" strokeLinecap="round" fill="none"/>
-              <path d="M22 28 L50 72 L78 28" stroke="#29A9E1" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-            </svg>
-            <div>
-              <div style={{ fontFamily:'Barlow Condensed,sans-serif', fontWeight:800, fontSize:'0.95rem', color:'#fff', textTransform:'uppercase', letterSpacing:'0.05em' }}>
-                V K <span style={{color:'#29A9E1'}}>Engineering</span>
-              </div>
-              <div style={{ fontFamily:'Barlow Condensed,sans-serif', fontSize:'0.58rem', letterSpacing:'0.2em', textTransform:'uppercase', color:'#29A9E1', marginTop:2 }}>
-                Admin Portal
-              </div>
+          <div>
+            <Logo size={36} textSize="0.95rem" />
+            <div style={{ fontFamily:'Barlow Condensed,sans-serif', fontSize:'0.58rem', letterSpacing:'0.2em', textTransform:'uppercase', color:'#29A9E1', marginTop:6 }}>
+              Admin Portal
             </div>
           </div>
         </div>

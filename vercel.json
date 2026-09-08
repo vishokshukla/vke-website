@@ -4,9 +4,7 @@
     {
       "src": "client/package.json",
       "use": "@vercel/static-build",
-      "config": {
-        "distDir": "build"
-      }
+      "config": { "distDir": "build" }
     },
     {
       "src": "server/index.js",
@@ -14,17 +12,12 @@
     }
   ],
   "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "server/index.js"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "client/$1"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "client/index.html"
-    }
+    { "src": "/api/(.*)", "dest": "server/index.js" },
+    { "src": "/static/(.*)", "dest": "client/$1" },
+    { "src": "/favicon.ico", "dest": "client/favicon.ico" },
+    { "src": "/manifest.json", "dest": "client/manifest.json" },
+    { "src": "/logo.*", "dest": "client/$0" },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "client/index.html" }
   ]
 }

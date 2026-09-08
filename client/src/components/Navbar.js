@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   ['/projects', 'Projects'],
   ['/gallery', 'Gallery'],
   ['/contact', 'Contact'],
+  ['/company-profile', 'Company Profile'],
 ];
 
 export default function Navbar() {

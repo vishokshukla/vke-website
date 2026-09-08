@@ -85,7 +85,7 @@ export default function Projects() {
                   {filtered.map(p=>(
                     <tr key={p._id || p.no}>
                       <td className="td-no">{String(p.no).padStart(2,'0')}</td>
-                      <td className="td-name">{p.name}</td>
+                      <td className="td-name"><Link to={`/projects/${p._id}`} style={{ color:'var(--white)', textDecoration:'none', fontWeight:600 }} onMouseEnter={e=>e.target.style.color='var(--vke-blue)'} onMouseLeave={e=>e.target.style.color='var(--white)'}>{p.name}</Link></td>
                       <td className="td-loc"><span className="loc-pin">📍</span>{p.location}</td>
                       <td className="td-sys">{p.system}</td>
                       <td>

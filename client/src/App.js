@@ -18,6 +18,7 @@ import Contact     from './pages/Contact';
 import Login          from './pages/Login';
 import Register       from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
+import CompanyProfilePublic from './pages/CompanyProfilePublic';
 import ResetPassword  from './pages/ResetPassword';
 
 // Admin pages
@@ -81,7 +82,8 @@ function App() {
             <Route path="/projects" element={<PublicLayout><Projects /></PublicLayout>} />
             <Route path="/projects/:id" element={<PublicLayout><ProjectDetail /></PublicLayout>} />
             <Route path="/gallery"  element={<PublicLayout><Gallery /></PublicLayout>} />
-            <Route path="/contact"  element={<PublicLayout><Contact /></PublicLayout>} />
+            <Route path="/contact"           element={<PublicLayout><Contact /></PublicLayout>} />
+            <Route path="/company-profile"      element={<PublicLayout><CompanyProfilePublic /></PublicLayout>} />
 
             {/* ── Auth ─────────────────────────── */}
             <Route path="/login"           element={<RedirectIfAuth><Login /></RedirectIfAuth>} />
