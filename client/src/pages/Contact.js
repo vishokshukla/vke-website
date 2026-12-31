@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import Footer from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
 import './Contact.css';
@@ -106,7 +107,7 @@ export default function Contact() {
                 <div className="success-icon">✅</div>
                 <h3>Enquiry Received!</h3>
                 <p>Thank you. Our team will contact you within 24 hours.</p>
-                {user && <p style={{marginTop:'0.75rem',fontSize:'0.88rem',color:'var(--vke-blue)'}}>You can track this enquiry in <a href="/portal/enquiries" style={{color:'var(--vke-blue)',fontWeight:600}}>My Portal →</a></p>}
+                {user && <p style={{marginTop:'0.75rem',fontSize:'0.88rem',color:'var(--vke-blue)'}}>You can track this enquiry in <Link to="/portal/enquiries" style={{color:'var(--vke-blue)',fontWeight:600}}>My Portal →</Link></p>}
                 <button className="btn-primary" onClick={() => setStatus('idle')} style={{ marginTop:'1.5rem', clipPath:'none', borderRadius:4 }}>
                   Send Another Enquiry
                 </button>
@@ -168,7 +169,7 @@ export default function Contact() {
                 </button>
                 {!user && (
                   <p style={{ fontSize:'0.8rem', color:'var(--smoke)', marginTop:'0.75rem', textAlign:'center' }}>
-                    <a href="/login" style={{ color:'var(--vke-blue)' }}>Sign in</a> to track your enquiry in real time
+                    <Link to="/login" style={{ color:'var(--vke-blue)' }}>Sign in</Link> to track your enquiry in real time
                   </p>
                 )}
               </form>
@@ -207,8 +208,8 @@ export default function Contact() {
               <div className="info-body">
                 <p style={{ marginBottom:'0.75rem' }}>Create an account to track your enquiry status, get updates and escalate if needed.</p>
                 <div style={{ display:'flex', gap:'0.5rem', flexWrap:'wrap' }}>
-                  <a href="/register" className="btn-sm primary">Register</a>
-                  <a href="/login" className="btn-sm ghost">Login</a>
+                  <Link to="/register" className="btn-sm primary">Register</Link>
+                  <Link to="/login" className="btn-sm ghost">Login</Link>
                 </div>
               </div>
             </div>
@@ -218,7 +219,7 @@ export default function Contact() {
               <div className="info-card-title">📋 Track Your Enquiry</div>
               <div className="info-body">
                 <p style={{ marginBottom:'0.75rem' }}>You are logged in. View and track all your submitted enquiries in real time.</p>
-                <a href="/portal/enquiries" className="btn-sm primary">View My Enquiries →</a>
+                <Link to="/portal/enquiries" className="btn-sm primary">View My Enquiries →</Link>
               </div>
             </div>
             )}

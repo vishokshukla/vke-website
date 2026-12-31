@@ -11,8 +11,6 @@ server/.env
 client/.env.local
 *.env
 .env
-*.example
-README.md
 
 # OS / editor
 .DS_Store

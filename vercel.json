@@ -11,13 +11,13 @@
       "use": "@vercel/node"
     }
   ],
+  "functions": {
+    "server/index.js": { "maxDuration": 30 }
+  },
   "routes": [
     { "src": "/api/(.*)", "dest": "server/index.js" },
-    { "src": "/static/(.*)", "dest": "client/$1" },
-    { "src": "/favicon.ico", "dest": "client/favicon.ico" },
-    { "src": "/manifest.json", "dest": "client/manifest.json" },
-    { "src": "/logo.*", "dest": "client/$0" },
-    { "handle": "filesystem" },
+    { "src": "/static/(.*)", "dest": "client/static/$1" },
+    { "src": "/(.+\\.(?:js|css|map|png|jpg|jpeg|svg|ico|json|txt|woff|woff2|webp))", "dest": "client/$1" },
     { "src": "/(.*)", "dest": "client/index.html" }
   ]
 }

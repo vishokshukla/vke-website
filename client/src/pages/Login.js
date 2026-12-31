@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
+import { GOOGLE_ENABLED } from '../utils/google';
 import { useAuth } from '../context/AuthContext';
 import './Auth.css';
 
@@ -94,6 +95,7 @@ export default function Login() {
           </button>
         </form>
 
+        {GOOGLE_ENABLED && (<>
         <div className="auth-divider"><span>or continue with</span></div>
 
         <div className="google-btn-wrap">
@@ -103,6 +105,8 @@ export default function Login() {
             theme="filled_black" shape="rectangular" width="100%"
           />
         </div>
+
+        </>)}
 
         <p className="auth-footer">
           Don't have an account? <Link to="/register">Create one →</Link>

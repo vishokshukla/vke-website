@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import LazyImage from '../../components/LazyImage';
 
@@ -113,7 +114,7 @@ export default function AdminGallery() {
       <div className="alert info" style={{ marginBottom:'1.5rem' }}>
         📸 <strong>Standalone gallery images</strong> — appear in the Gallery page without being linked to any project.
         Images are stored in a <strong>separate Image collection</strong> in MongoDB (not embedded in documents).
-        Also add project images via <a href="/admin/projects" style={{color:'var(--vke-blue)'}}>Admin → Projects → Images</a>.
+        Also add project images via <Link to="/admin/projects" style={{color:'var(--vke-blue)'}}>Admin → Projects → Images</Link>.
       </div>
 
       {loading ? (

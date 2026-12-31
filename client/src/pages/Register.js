@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
+import { GOOGLE_ENABLED } from '../utils/google';
 import { useAuth } from '../context/AuthContext';
 import './Auth.css';
 
@@ -199,11 +200,13 @@ export default function Register() {
           </button>
         </form>
 
+        {GOOGLE_ENABLED && (<>
         <div className="auth-divider"><span>or continue with</span></div>
         <div className="google-btn-wrap">
           <GoogleLogin onSuccess={cr => handleGoogle(cr.credential)} onError={() => setApiError('Google sign-up failed')}
             theme="filled_black" shape="rectangular" width="100%" />
         </div>
+        </>)}
         <p className="auth-footer">Already have an account? <Link to="/login">Sign in →</Link></p>
         <p className="auth-footer"><Link to="/">← Back to website</Link></p>
       </div>

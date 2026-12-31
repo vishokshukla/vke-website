@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink, Link, useNavigate } from 'react-router-dom';
 import Logo from '../../components/Logo';
 import { useAuth } from '../../context/AuthContext';
 
@@ -12,11 +12,13 @@ const NAV = [
   { to: '/admin/featured-projects',  icon: '⭐',  label: 'Featured (Home)' },
   { to: '/admin/services',           icon: '🛡️',  label: 'Services' },
   { to: '/admin/staff',              icon: '👥',  label: 'Staff Details' },
+  { to: '/admin/tools',              icon: '🧰',  label: 'Tools & Tackles' },
   { section: 'System' },
   { to: '/admin/users',              icon: '🔑',  label: 'Users' },
   { to: '/admin/settings',           icon: '⚙️',  label: 'Settings' },
   { to: '/admin/monitoring',         icon: '🖥️',  label: 'Monitoring' },
   { to: '/admin/company-profile',    icon: '📄',  label: 'Company Profile PDF' },
+  { to: '/admin/profile-settings',   icon: '🎛️',  label: 'Profile Settings' },
 ];
 
 export default function AdminLayout() {
@@ -60,9 +62,9 @@ export default function AdminLayout() {
           <a href="/" target="_blank" rel="noreferrer" className="admin-nav-item">
             <span>🌐</span> View Website
           </a>
-          <a href="/portal" className="admin-nav-item" onClick={() => setSidebarOpen(false)}>
+          <Link to="/portal" className="admin-nav-item" onClick={() => setSidebarOpen(false)}>
             <span>👤</span> User Portal
-          </a>
+          </Link>
           <button onClick={handleLogout} className="admin-nav-item"
             style={{ width:'100%', background:'none', border:'none', cursor:'pointer', color:'inherit', textAlign:'left' }}>
             <span>🚪</span> Logout
@@ -101,7 +103,7 @@ export default function AdminLayout() {
             Admin Dashboard
           </div>
           <div style={{ display:'flex', alignItems:'center', gap:'0.6rem' }}>
-            <a href="/admin/monitoring" style={{ fontSize:'0.75rem', color:'var(--smoke)', textDecoration:'none', fontFamily:'Barlow Condensed,sans-serif', letterSpacing:'0.06em' }}>🖥️ Monitoring</a>
+            <Link to="/admin/monitoring" style={{ fontSize:'0.75rem', color:'var(--smoke)', textDecoration:'none', fontFamily:'Barlow Condensed,sans-serif', letterSpacing:'0.06em' }}>🖥️ Monitoring</Link>
             <div style={{ width:32, height:32, borderRadius:'50%', overflow:'hidden', background:'var(--vke-blue)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
               {user?.avatar
                 ? <img src={user.avatar} alt="" style={{ width:'100%', height:'100%', objectFit:'cover' }} />

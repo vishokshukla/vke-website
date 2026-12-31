@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import { GOOGLE_ENABLED, GOOGLE_CLIENT_ID } from './utils/google';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 // Public pages
@@ -35,6 +36,8 @@ import AdminSettings     from './pages/admin/Settings';
 import Monitoring        from './pages/admin/Monitoring';
 import CompanyProfile    from './pages/admin/CompanyProfile';
 import AdminGallery      from './pages/admin/Gallery';
+import ToolsTackles      from './pages/admin/ToolsTackles';
+import ProfileSettings   from './pages/admin/ProfileSettings';
 
 // Portal pages
 import PortalLayout   from './pages/portal/PortalLayout';
@@ -57,6 +60,32 @@ function RequireAdmin({ children }) {
   return children;
 }
 
+// Shows a readable error instead of a blank white page if any component crashes
+class ErrorBoundary extends React.Component {
+  constructor(p) { super(p); this.state = { error: null }; }
+  static getDerivedStateFromError(error) { return { error }; }
+  componentDidCatch(error, info) { console.error('App crashed:', error, info); }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div style={{ minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', background:'#0f1623', color:'#fff', fontFamily:'Arial,sans-serif', padding:24, textAlign:'center' }}>
+        <div>
+          <h2 style={{ marginBottom:12 }}>Something went wrong</h2>
+          <p style={{ opacity:.7, marginBottom:20 }}>{String(this.state.error?.message || this.state.error)}</p>
+          <button onClick={() => window.location.assign('/')} style={{ padding:'10px 22px', background:'#29A9E1', color:'#fff', border:0, borderRadius:4, cursor:'pointer' }}>Reload</button>
+        </div>
+      </div>
+    );
+  }
+}
+
+// Only mount the Google provider when a real client id exists
+function GoogleWrapper({ children }) {
+  return GOOGLE_ENABLED
+    ? <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>{children}</GoogleOAuthProvider>
+    : children;
+}
+
 function RedirectIfAuth({ children }) {
   const { isLoggedIn, isAdmin, loading } = useAuth();
   if (loading) return <div className="page-loading"><div className="spinner"/></div>;
@@ -70,7 +99,7 @@ function PublicLayout({ children }) {
 
 function App() {
   return (
-    <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID || ''}>
+    <ErrorBoundary><GoogleWrapper>
       <AuthProvider>
         <Router>
           <ScrollToTop />
@@ -105,6 +134,8 @@ function App() {
               <Route path="monitoring"        element={<Monitoring />} />
               <Route path="company-profile"   element={<CompanyProfile />} />
               <Route path="gallery"             element={<AdminGallery />} />
+              <Route path="tools"               element={<ToolsTackles />} />
+              <Route path="profile-settings"    element={<ProfileSettings />} />
             </Route>
 
             {/* ── User Portal ──────────────────── */}
@@ -119,7 +150,7 @@ function App() {
           </Routes>
         </Router>
       </AuthProvider>
-    </GoogleOAuthProvider>
+    </GoogleWrapper></ErrorBoundary>
   );
 }
 

@@ -66,6 +66,7 @@ app.use('/api/gallery',   require('./routes/gallery'));
 app.use('/api/images',    require('./routes/images'));
 app.use('/api/admin',     require('./routes/admin'));
 app.use('/api/logs',      require('./routes/logs'));
+app.use('/api/company',   require('./routes/company'));
 
 // Health check
 app.get('/api/health', async (req, res) => {
