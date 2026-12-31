@@ -1,4 +1,5 @@
 const express   = require('express');
+const mongoose  = require('mongoose');
 const router    = express.Router();
 const rateLimit = require('express-rate-limit');
 const Settings  = require('../models/Settings');
@@ -41,7 +42,7 @@ const DEFAULT_REG = { GST: '09CDLPS0999C1Z0', PAN: 'CDLPS0999C', PF: 'UPLKO16945
 
 const COMPANY_KEYS = Object.keys(DEFAULT_COMPANY);
 const REG_KEYS     = Object.keys(DEFAULT_REG);
-const ALL_KEYS     = [...COMPANY_KEYS, ...REG_KEYS, 'PROFILE_SECTIONS', 'PROFILE_INFO', 'PROFILE_TURNOVER'];
+const ALL_KEYS     = [...COMPANY_KEYS, ...REG_KEYS, 'PROFILE_SECTIONS', 'PROFILE_INFO', 'PROFILE_TURNOVER', 'PROFILE_PROJECT_IDS'];
 
 async function loadSettingsMap() {
   const rows = await Settings.find({ key: { $in: ALL_KEYS } }).lean();
@@ -61,7 +62,17 @@ function buildConfig(map) {
     company:       pick(COMPANY_KEYS, DEFAULT_COMPANY),
     registrations: pick(REG_KEYS, DEFAULT_REG),
     turnover:      Array.isArray(map.PROFILE_TURNOVER) ? map.PROFILE_TURNOVER : [],
+    projectIds:    Array.isArray(map.PROFILE_PROJECT_IDS) ? map.PROFILE_PROJECT_IDS.map(String) : [],
   };
+}
+
+// Admin-chosen projects (in project-number order); none chosen → first N
+function pickProjects(all, ids, limit) {
+  if (ids && ids.length) {
+    const set = new Set(ids);
+    return all.filter(p => set.has(String(p._id)));
+  }
+  return all.slice(0, limit);
 }
 
 // ═══ PUBLIC: everything the Company Profile PDF needs ═══════════
@@ -75,7 +86,7 @@ router.get('/profile', async (req, res) => {
       Project.find({ isActive: true }).sort('no').select('no name location system status').lean(),
       Tool.find({ isActive: true }).sort('category order').lean(),
     ]);
-    const { sections, info, company, registrations, turnover } = buildConfig(map);
+    const { sections, info, company, registrations, turnover, projectIds } = buildConfig(map);
     const limit = Math.min(Math.max(parseInt(info.projectsLimit, 10) || 12, 1), 100);
 
     res.json({
@@ -84,7 +95,7 @@ router.get('/profile', async (req, res) => {
         sections, info, company,
         registrations: sections.registrations ? registrations : null,
         services:      sections.services ? services : [],
-        projects:      sections.projects ? projects.slice(0, limit) : [],
+        projects:      sections.projects ? pickProjects(projects, projectIds, limit) : [],
         projectTotal:  projects.length,
         staff:         sections.staff ? staff : [],
         staffTotal:    staff.reduce((s, x) => s + (x.quantity || 0), 0),
@@ -110,7 +121,7 @@ const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u0
 
 router.put('/admin/config', protect, adminOnly, async (req, res) => {
   try {
-    const { sections, info, company, registrations, turnover } = req.body || {};
+    const { sections, info, company, registrations, turnover, projectIds } = req.body || {};
     const ops = [];
     const put = (key, value, group, label) => ops.push({
       updateOne: {
@@ -155,6 +166,13 @@ router.put('/admin/config', protect, adminOnly, async (req, res) => {
 
     if (registrations !== undefined) {
       REG_KEYS.forEach(k => put(k, clean(registrations[k], 40), 'company', k));
+    }
+
+    if (projectIds !== undefined) {
+      if (!Array.isArray(projectIds) || projectIds.length > 500) return res.status(400).json({ success: false, message: 'Invalid project selection' });
+      const ids = [...new Set(projectIds.map(String))];
+      if (!ids.every(i => mongoose.Types.ObjectId.isValid(i))) return res.status(400).json({ success: false, message: 'Invalid project selection' });
+      put('PROFILE_PROJECT_IDS', ids, 'profile', 'Projects shown in profile');
     }
 
     if (turnover !== undefined) {

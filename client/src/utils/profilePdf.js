@@ -117,7 +117,7 @@ function buildProfileParts(p, logoData, opts = {}) {
   if (S.about || S.stats || (S.registrations && reg)) {
     const paras = String(info.aboutText || '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean)
       .map(t => `<p class="about-para">${esc(t)}</p>`).join('');
-    parts.push(`<div class="section">
+    parts.push(`<div class="section keep">
       ${head('🏢', 'About Us', S.about && info.established ? `Est. ${info.established}` : '')}
       ${S.stats ? `<div class="stats-bar">
         <div class="stat-box"><div class="num">${yearsExp}+</div><div class="lbl">Years Experience</div></div>
@@ -143,18 +143,8 @@ function buildProfileParts(p, logoData, opts = {}) {
     </div>`);
   }
 
-  if (S.projects && p.projects.length) {
-    parts.push(`<div class="section allow-break">
-      ${head('🏗️', 'Major Projects', `${p.projectTotal}+ Total`)}
-      <table class="tbl"><thead><tr><th>#</th><th>Project Name</th><th>Location</th><th>System Installed</th><th>Status</th></tr></thead><tbody>
-      ${p.projects.map(x => `<tr><td>${String(x.no).padStart(2, '0')}</td><td><strong>${esc(x.name)}</strong></td><td>${esc(x.location)}</td><td>${esc(x.system)}</td><td class="status-${esc(x.status)}">${esc(x.status)}</td></tr>`).join('')}
-      </tbody></table>
-      ${p.projectTotal > p.projects.length ? `<p style="text-align:center;color:#6b7280;font-size:8pt;margin-top:8px">... and ${p.projectTotal - p.projects.length} more projects. Full list available on request.</p>` : ''}
-    </div>`);
-  }
-
   if (S.staff && p.staff.length) {
-    parts.push(`<div class="section">
+    parts.push(`<div class="section keep">
       ${head('👥', 'Staff Details', `${p.staffTotal} Total`)}
       <table class="tbl"><thead><tr><th>Designation</th><th style="text-align:center">Quantity</th></tr></thead><tbody>
       ${p.staff.map(s => `<tr><td>${esc(s.icon)} ${esc(s.role)}</td><td class="num">${esc(s.quantity)}</td></tr>`).join('')}
@@ -164,7 +154,7 @@ function buildProfileParts(p, logoData, opts = {}) {
   }
 
   if (S.turnover && p.turnover.length) {
-    parts.push(`<div class="section">
+    parts.push(`<div class="section keep">
       ${head('💰', 'Annual Turnover', `${p.turnover.length} Year${p.turnover.length > 1 ? 's' : ''}`)}
       <table class="tbl"><thead><tr><th>Financial Year</th><th style="text-align:right">Turnover</th><th>Remarks</th></tr></thead><tbody>
       ${p.turnover.map(t => `<tr><td><strong>${esc(t.year)}</strong></td><td class="amt">${esc(formatINR(t.amount))}</td><td>${esc(t.note || '')}</td></tr>`).join('')}
@@ -187,7 +177,7 @@ function buildProfileParts(p, logoData, opts = {}) {
   }
 
   if (S.contact) {
-    parts.push(`<div class="section">
+    parts.push(`<div class="section keep">
       ${head('📞', 'Contact Us')}
       <div class="about-grid">
         <div class="about-box"><div class="about-box-label">Address</div><div class="about-box-value" style="font-size:9pt;font-weight:400">${esc(C.COMPANY_ADDRESS)}</div></div>
@@ -197,6 +187,16 @@ function buildProfileParts(p, logoData, opts = {}) {
           ${C.COMPANY_EMAIL ? `<div class="about-box-label" style="margin-top:8px">Email</div><div class="about-box-value" style="font-size:9pt">${esc(C.COMPANY_EMAIL)}</div>` : ''}
         </div>
       </div>
+    </div>`);
+  }
+
+  if (S.projects && p.projects.length) {
+    parts.push(`<div class="section allow-break">
+      ${head('🏗️', 'Major Projects', `${p.projectTotal}+ Total`)}
+      <table class="tbl"><thead><tr><th>#</th><th>Project Name</th><th>Location</th><th>System Installed</th><th>Status</th></tr></thead><tbody>
+      ${p.projects.map(x => `<tr><td>${String(x.no).padStart(2, '0')}</td><td><strong>${esc(x.name)}</strong></td><td>${esc(x.location)}</td><td>${esc(x.system)}</td><td class="status-${esc(x.status)}">${esc(x.status)}</td></tr>`).join('')}
+      </tbody></table>
+      ${p.projectTotal > p.projects.length ? `<p style="text-align:center;color:#6b7280;font-size:8pt;margin-top:8px">... and ${p.projectTotal - p.projects.length} more projects. Full list available on request.</p>` : ''}
     </div>`);
   }
 
@@ -245,7 +245,7 @@ export async function profileToPdfBase64(profile) {
   // html2pdf lays this element out at the A4 inner width itself, so give it no fixed width/position.
   const root = document.createElement('div');
   root.className = 'pdfroot';
-  root.style.cssText = 'background:#fff';
+  root.style.cssText = 'background:#fff;padding:0 14px;box-sizing:border-box';
   root.innerHTML = `<style>${scopeCss(css)}</style>${body}`;
   try {
     await new Promise(r => setTimeout(r, 300));
@@ -254,7 +254,7 @@ export async function profileToPdfBase64(profile) {
       image: { type: 'jpeg', quality: 0.82 },
       html2canvas: { scale: 1.5, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['.svc-block', 'tr', '.section-header', '.about-box'] },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['.keep', '.svc-block', 'tr', '.section-header', '.about-box', '.pdf-footer'] },
     }).from(root).outputPdf('datauristring');
     return uri.split(',')[1];
   } finally {
